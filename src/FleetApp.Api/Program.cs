@@ -3,21 +3,20 @@ using FleetApp.Api.Endpoints;
 using FleetApp.Api.Middleware;
 using Serilog;
 using System.Globalization;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
-    .Enrich.FromLogContext()                         
-    .Enrich.WithProperty("App", "FleetApp.Api")      
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("App", "FleetApp.Api")
     .WriteTo.File(
         path: "logs/fleetapp-.log",
         rollingInterval: RollingInterval.Day,
         outputTemplate:
         "[{Timestamp:yyyy-MM-dd HH:mm:ss} {Level:u3}] TraceId={TraceId} {Message:lj}{NewLine}{Exception}",
-        shared: true)                           
+        shared: true)
     .CreateLogger();
-
-
 
 builder.Host.UseSerilog();
 
@@ -25,7 +24,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddFleetApp();
-
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
@@ -37,7 +35,6 @@ app.UseSwaggerUI(c =>
 {
     c.DefaultModelsExpandDepth(0);
     c.DefaultModelExpandDepth(0);
-
 });
 
 app.UseSerilogRequestLogging(options =>
@@ -53,6 +50,19 @@ app.UseSerilogRequestLogging(options =>
 });
 
 app.UseGlobalProblemDetails();
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok", timestampUtc = DateTime.UtcNow }))
+    .WithName("Health")
+    .WithSummary("Basic health endpoint")
+    .Produces(StatusCodes.Status200OK)
+    .WithOpenApi();
+
+var apiVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "unknown";
+app.MapGet("/info", () => Results.Ok(new { app = "FleetApp.Api", version = apiVersion }))
+    .WithName("Info")
+    .WithSummary("Application metadata endpoint")
+    .Produces(StatusCodes.Status200OK)
+    .WithOpenApi();
 
 app.MapVehicleEndpoints();
 
