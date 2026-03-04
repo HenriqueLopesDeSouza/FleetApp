@@ -109,3 +109,24 @@ http://localhost:8080/swagger
 Developed by **Henrique Lopes de Souza**  
 📫 [LinkedIn](https://www.linkedin.com/in/henrique-lopes-de-souza/) • [GitHub](https://github.com/HenriqueLopesDeSouza)
 
+
+### 🔎 Hiring Readiness
+
+To help recruiters evaluate the project faster, a review checklist is available at:
+
+- `docs/HIRING_READINESS_REVIEW.md`
+
+A CI workflow is also available at:
+
+- `.github/workflows/ci.yml`
+
+
+### 🧭 Senior-level signals (without overengineering)
+
+This project keeps the scope simple while still exposing production-minded signals:
+
+- `GET /health` for fast liveness checks
+- `GET /info` for lightweight service metadata
+- CI pipeline for restore/build/test in every push/PR
+- Structured logging and standardized error responses
+

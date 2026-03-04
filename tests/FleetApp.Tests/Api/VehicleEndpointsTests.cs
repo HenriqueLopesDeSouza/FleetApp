@@ -88,6 +88,23 @@ public class VehicleEndpointsTests
         items!.Should().ContainSingle(i => i.ChassisId == "AAA-1" && i.Type == "Car");
     }
 
+
+    [Fact]
+    public async Task Health_returns_200()
+    {
+        var resp = await _client.GetAsync("/health");
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Info_returns_200_and_app_name()
+    {
+        var resp = await _client.GetAsync("/info");
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var body = await resp.Content.ReadAsStringAsync();
+        body.Should().Contain("FleetApp.Api");
+    }
     [Fact]
     public async Task Get_returns_404_when_not_found()
     {
