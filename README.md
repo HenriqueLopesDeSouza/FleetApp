@@ -121,8 +121,7 @@ A CI workflow is also available at:
 - `.github/workflows/ci.yml`
 
 
-### 🧭 Senior-level signals (without overengineering)
-
+### 🧭 Senior-level signals
 This project keeps the scope simple while still exposing production-minded signals:
 
 - `GET /health` for fast liveness checks
